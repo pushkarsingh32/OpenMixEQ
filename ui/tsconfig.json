@@ -16,6 +16,7 @@
       "node_modules/@types",
       "../node_modules/@types"
     ],
+    "types": ["node", "google.analytics"],
     "lib": [
       "es2018",
       "dom"
