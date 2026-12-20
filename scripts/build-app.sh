@@ -19,10 +19,11 @@ echo "==> CocoaPods"
 xcbuild () {
   xcodebuild -workspace "$NATIVE/eqMac.xcworkspace" -scheme "$1" -configuration Release \
     -derivedDataPath "$BUILD" CODE_SIGN_IDENTITY=- CODE_SIGN_STYLE=Manual \
-    DEVELOPMENT_TEAM= PROVISIONING_PROFILE_SPECIFIER= build >"$BUILD-$2.log" 2>&1 \
-    || { echo "Build failed, see $BUILD-$2.log"; grep -E 'error:' "$BUILD-$2.log" | sort -u | head -20; exit 1; }
+    DEVELOPMENT_TEAM= PROVISIONING_PROFILE_SPECIFIER= build >"$BUILD/$2.log" 2>&1 \
+    || { echo "Build failed, see $BUILD/$2.log"; grep -E 'error:' "$BUILD/$2.log" | sort -u | head -20; exit 1; }
 }
 
+mkdir -p "$BUILD"
 echo "==> Driver"
 xcbuild "Driver - Release" driver
 echo "==> App"
