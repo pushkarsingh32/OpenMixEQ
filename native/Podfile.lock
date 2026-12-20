@@ -3,9 +3,6 @@ PODS:
   - EmitterKit (5.2.2)
   - KeychainSwift (13.0.0)
   - ReSwift (6.1.0)
-  - Sentry (7.1.3):
-    - Sentry/Core (= 7.1.3)
-  - Sentry/Core (7.1.3)
   - Sparkle (1.24.0)
   - STPrivilegedTask (1.0.7)
   - SwiftHTTP (3.0.1)
@@ -16,11 +13,10 @@ PODS:
   - Zip (2.1.1)
 
 DEPENDENCIES:
-  - AMCoreAudio (from `https://github.com/bitgapp/AMCoreAudio.git`, commit `b312d1509ef863dea3ca56cfa3f57451de4ff721`)
+  - AMCoreAudio (from `vendor/AMCoreAudio`)
   - EmitterKit (~> 5.2.2)
   - KeychainSwift (~> 13.0)
   - ReSwift (~> 6.1)
-  - Sentry (~> 7.1.3)
   - Sparkle (~> 1.24)
   - STPrivilegedTask (from `https://github.com/sveinbjornt/STPrivilegedTask.git`, commit `fdca677c77adb166a2be4c5ea9c7580a738c49c9`)
   - SwiftHTTP (~> 3.0)
@@ -31,11 +27,10 @@ DEPENDENCIES:
   - Zip (from `https://github.com/bitgapp/Zip.git`)
 
 SPEC REPOS:
-  https://github.com/CocoaPods/Specs.git:
+  trunk:
     - EmitterKit
     - KeychainSwift
     - ReSwift
-    - Sentry
     - Sparkle
     - SwiftHTTP
     - SwiftLint
@@ -45,8 +40,7 @@ SPEC REPOS:
 
 EXTERNAL SOURCES:
   AMCoreAudio:
-    :commit: b312d1509ef863dea3ca56cfa3f57451de4ff721
-    :git: https://github.com/bitgapp/AMCoreAudio.git
+    :path: vendor/AMCoreAudio
   STPrivilegedTask:
     :commit: fdca677c77adb166a2be4c5ea9c7580a738c49c9
     :git: https://github.com/sveinbjornt/STPrivilegedTask.git
@@ -54,9 +48,6 @@ EXTERNAL SOURCES:
     :git: https://github.com/bitgapp/Zip.git
 
 CHECKOUT OPTIONS:
-  AMCoreAudio:
-    :commit: b312d1509ef863dea3ca56cfa3f57451de4ff721
-    :git: https://github.com/bitgapp/AMCoreAudio.git
   STPrivilegedTask:
     :commit: fdca677c77adb166a2be4c5ea9c7580a738c49c9
     :git: https://github.com/sveinbjornt/STPrivilegedTask.git
@@ -69,7 +60,6 @@ SPEC CHECKSUMS:
   EmitterKit: e7a27b37118823d8ad413b8396f75e40d59f8cba
   KeychainSwift: 23d6c16cbc33f20fafa30c3d783241b4b87d998c
   ReSwift: eab3c01e4279ba81b54a61e4fd6499634d20123a
-  Sentry: 6d963d64804dd06d96e778be729613f481394312
   Sparkle: 270cd27377bf04e9c128af06e3a22d0f572d6ee3
   STPrivilegedTask: 56c3397238a1ec07720fb877a044898373cd2c68
   SwiftHTTP: e94f1aa8cde58637dcc0100f6349de31a3337fde
@@ -79,6 +69,6 @@ SPEC CHECKSUMS:
   WebViewJavascriptBridge: 7f5bc4d3581e672e8f32bd0f812d54bc69bb8e29
   Zip: 414f59909701fda9a84ab774ebe0f5449b1082cc
 
-PODFILE CHECKSUM: 80a9c25477279d138986fe22fa3da41f77c4e379
+PODFILE CHECKSUM: 64d1f4938a61a0b5798ea625619e0ae27c9e51a1
 
-COCOAPODS: 1.11.2
+COCOAPODS: 1.17.0
