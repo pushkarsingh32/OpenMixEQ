@@ -103,35 +103,14 @@ class UI: StoreSubscriber {
   
   static var domain = Constants.UI_ENDPOINT_URL.host!
 
+  // Always unpack the UI shipped inside the app bundle, so the window shows
+  // this fork's controls and never a cached or remote copy of upstream's UI.
   static func unarchiveZip () {
-    // Unpack Archive
-    let fs = FileManager.default
-    
-    if fs.fileExists(atPath: remoteZipPath.path) {
-      try! Zip.unzipFile(remoteZipPath, destination: localPath, overwrite: true, password: nil) // Unzip
-    } else {
-      if !fs.fileExists(atPath: localZipPath.path) {
-        Console.log("\(localZipPath.path) doesnt exist")
-        let bundleUIZipPath = Bundle.main.url(forResource: "ui", withExtension: "zip", subdirectory: "Embedded")!
-        try! fs.copyItem(at: bundleUIZipPath, to: localZipPath)
-      }
-      try! Zip.unzipFile(localZipPath, destination: localPath, overwrite: true, password: nil) // Unzip
-    }
+    let bundleUIZipPath = Bundle.main.url(forResource: "ui", withExtension: "zip", subdirectory: "Embedded")!
+    try? FileManager.default.removeItem(at: localPath)
+    try! Zip.unzipFile(bundleUIZipPath, destination: localPath, overwrite: true, password: nil)
   }
-  
-  static var localZipPath: URL {
-    return Application.supportPath.appendingPathComponent(
-      "ui-\(Application.version) (Local).zip",
-      isDirectory: false
-    )
-  }
-  
-  static var remoteZipPath: URL {
-    return Application.supportPath.appendingPathComponent(
-      "ui-\(Application.version) (Remote).zip",
-      isDirectory: false
-    )
-  }
+
   static var localPath: URL {
     return Application.supportPath.appendingPathComponent("ui")
   }
@@ -398,93 +377,9 @@ class UI: StoreSubscriber {
       }
     }
 
-    func loadRemote () {
-      Console.log("Loading Remote UI")
-      startUILoad(Constants.UI_ENDPOINT_URL)
-      self.getRemoteVersion { remoteVersion in
-        if remoteVersion != nil {
-          let fs = FileManager.default
-          if fs.fileExists(atPath: remoteZipPath.path) {
-            unarchiveZip()
-            let currentVersion = try? String(contentsOf: localPath.appendingPathComponent("version.txt"))
-            if (currentVersion?.trim() != remoteVersion?.trim()) {
-              self.cacheRemote()
-            }
-          } else {
-            self.cacheRemote()
-          }
-        }
-      }
-    }
-
-    func loadLocal () {
-      Console.log("Loading Local UI")
-      unarchiveZip()
-      let url = URL(string: "\(localPath)/index.html")!
-      startUILoad(url)
-    }
-
-    if (Application.store.state.settings.doOTAUpdates) {
-      remoteIsReachable() { reachable in
-        if reachable {
-          loadRemote()
-        } else {
-          loadLocal()
-        }
-      }
-    } else {
-      loadLocal()
-    }
-
-  }
-  
-  private static func getRemoteVersion (_ completion: @escaping (String?) -> Void) {
-    HTTP.GET("\(Constants.UI_ENDPOINT_URL)/version.txt") { resp in
-      completion(resp.error != nil ? nil : resp.text?.trim())
-    }
-  }
-  
-  private static func remoteIsReachable (_ completion: @escaping (Bool) -> Void) {
-    var returned = false
-    Networking.checkConnected { reachable in
-      if (!reachable) {
-        returned = true
-        return completion(false)
-      }
-
-      HTTP.GET(Constants.UI_ENDPOINT_URL.absoluteString) { response in
-        returned = true
-        completion(response.error == nil)
-      }
-    }
-    
-    Async.delay(1000) {
-      if (!returned) {
-        returned = true
-        completion(false)
-      }
-    }
-  }
-  
-  private static func cacheRemote () {
-    // Only download ui.zip when UI endpoint is remote
-    if Constants.UI_ENDPOINT_URL.absoluteString.contains(Constants.DOMAIN) {
-      let remoteZipUrl = "\(Constants.UI_ENDPOINT_URL)/ui.zip"
-      Console.log("Caching Remote UI from \(remoteZipUrl)")
-      let download = HTTP(URLRequest(urlString: remoteZipUrl)!)
-      
-      download.run() { resp in
-        Console.log("Finished caching Remote UI")
-        if resp.error == nil {
-          do {
-            try resp.data.write(to: remoteZipPath, options: .atomic)
-          } catch {
-            print(error)
-          }
-        }
-      }
-
-    }
+    Console.log("Loading bundled UI")
+    unarchiveZip()
+    startUILoad(URL(string: "\(localPath)/index.html")!)
   }
 
   deinit {
