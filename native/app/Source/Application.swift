@@ -600,7 +600,7 @@ class Application {
   }
   
   static func checkForUpdates () {
-    updater.checkForUpdates(nil)
+    NSWorkspace.shared.open(Constants.RELEASES_URL)
   }
   
   static func uninstall () {

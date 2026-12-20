@@ -4,6 +4,8 @@
 <dict>
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
+	<key>CFBundleDisplayName</key>
+	<string>OpenMixEQ</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIconFile</key>
@@ -13,7 +15,7 @@
 	<key>CFBundleInfoDictionaryVersion</key>
 	<string>6.0</string>
 	<key>CFBundleName</key>
-	<string>$(PRODUCT_NAME)</string>
+	<string>OpenMixEQ</string>
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
 	<key>CFBundleShortVersionString</key>
@@ -38,7 +40,7 @@
 		<dict/>
 	</dict>
 	<key>NSAppleEventsUsageDescription</key>
-	<string>eqMac uses AppleEvents to automate some aspects of the setup process</string>
+	<string>OpenMixEQ uses AppleEvents to automate some aspects of the setup process</string>
 	<key>NSHumanReadableCopyright</key>
 	<string>Copyright © 2017 Roman Kisil. All rights reserved.</string>
 	<key>NSMainStoryboardFile</key>
@@ -47,9 +49,5 @@
 	<string>Microphone permission is used to capture Input Device and/or System Audio streams.</string>
 	<key>NSPrincipalClass</key>
 	<string>EventInterceptor</string>
-	<key>SUFeedURL</key>
-	<string>https://update.eqmac.app/update.xml</string>
-	<key>SUPublicEDKey</key>
-	<string>hpYxDspWiys38uAkwQl1oxaH4bICfYMofUXN18mMguM=</string>
 </dict>
 </plist>

@@ -14,30 +14,72 @@ import EmitterKit
 import Shared
 
 class Driver {
+  static let installedDriverPath = "/Library/Audio/Plug-Ins/HAL/OpenMixEQ.driver"
+
+  static var bundledDriverURL: URL? {
+    return Bundle.main.resourceURL?.appendingPathComponent("Embedded/OpenMixEQ.driver")
+  }
+
   static func check (_ completion: @escaping() -> Void) {
-    if !Driver.isInstalled || !Driver.isCompatible {
-      let isIncompatable = Driver.isInstalled && !Driver.isCompatible
-      let message = isIncompatable ?
-        "For unknown reason the version of Audio Driver needed for eqMac to work currently is not compatable. Try restarting your computer and run eqMac again. In that doesn't work, try re-installing eqMac from our website."
-        : "For unknown reason the Audio Driver needed for eqMac to work currently is not installed. Try restarting your computer and run eqMac again. In that doesn't work, try re-installing eqMac from our website."
-      let title = isIncompatable ? "The eqMac Audio Driver is Incompatable" : "The eqMac Audio Driver is not installed"
-      Alert.withButtons(
-        title: title,
-        message: message,
-        buttons: ["Restart Mac", "Re-install eqMac", "Quit"]
-      ) { buttonPressed in
-        switch NSApplication.ModalResponse(buttonPressed) {
-          case .alertFirstButtonReturn:
-            Application.restartMac()
-            break
-          case .alertSecondButtonReturn:
-            NSWorkspace.shared.open(Constants.WEBSITE_URL)
-          default: break
-        }
+    if Driver.isInstalled && Driver.isCompatible {
+      return completion()
+    }
+    let isIncompatible = Driver.isInstalled && !Driver.isCompatible
+    Alert.withButtons(
+      title: isIncompatible ? "Update the OpenMixEQ Audio Driver" : "Install the OpenMixEQ Audio Driver",
+      message: "OpenMixEQ needs its audio driver in /Library/Audio/Plug-Ins/HAL to process system audio. macOS will ask for your password. Sound may stop for a few seconds while Core Audio restarts.",
+      buttons: [isIncompatible ? "Update Driver" : "Install Driver", "Quit"]
+    ) { buttonPressed in
+      guard NSApplication.ModalResponse(buttonPressed) == .alertFirstButtonReturn else {
         return Application.quit()
       }
-    } else {
-      completion()
+      install { installed in
+        if installed {
+          completion()
+        } else {
+          Alert.withButtons(
+            title: "The audio driver was not installed",
+            message: "The install was cancelled or failed. Open OpenMixEQ again to retry.",
+            buttons: ["Quit"]
+          ) { _ in Application.quit() }
+        }
+      }
+    }
+  }
+
+  // Escapes a value for an AppleScript string literal; `quoted form of` then makes it shell-safe.
+  private static func appleScriptLiteral (_ value: String) -> String {
+    let escaped = value.replacingOccurrences(of: "\\", with: "\\\\").replacingOccurrences(of: "\"", with: "\\\"")
+    return "\"\(escaped)\""
+  }
+
+  static func install (_ completion: @escaping (Bool) -> Void) {
+    guard let source = bundledDriverURL, FileManager.default.fileExists(atPath: source.path) else {
+      Console.log("Bundled driver not found in app Resources/Embedded")
+      return completion(false)
+    }
+    let src = appleScriptLiteral(source.path)
+    let dst = appleScriptLiteral(installedDriverPath)
+    let script = """
+    set src to quoted form of \(src)
+    set dst to quoted form of \(dst)
+    do shell script "rm -rf " & dst & " && cp -R " & src & " " & dst & " && launchctl kickstart -k system/com.apple.audio.coreaudiod" with administrator privileges
+    """
+    DispatchQueue.global(qos: .userInitiated).async {
+      var error: NSDictionary?
+      NSAppleScript(source: script)?.executeAndReturnError(&error)
+      if let error = error {
+        Console.log("Driver install failed: \(error)")
+        return DispatchQueue.main.async { completion(false) }
+      }
+      // Core Audio needs a moment to restart and publish the new device
+      for _ in 0 ..< 40 {
+        if Driver.isInstalled && Driver.isCompatible {
+          return DispatchQueue.main.async { completion(true) }
+        }
+        Thread.sleep(forTimeInterval: 0.25)
+      }
+      DispatchQueue.main.async { completion(Driver.isInstalled && Driver.isCompatible) }
     }
   }
 

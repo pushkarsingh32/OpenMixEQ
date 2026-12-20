@@ -224,7 +224,7 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
-			shellScript = "export SUDO_ASKPASS=~/askpass.sh\n# Dev-only auto install: skip when no askpass helper is set up (the app installs the driver itself)\nif [ ! -x \"$SUDO_ASKPASS\" ]; then echo \"Skipping driver auto-install: $SUDO_ASKPASS not found\"; exit 0; fi\n# Uninstall any new driver leftovers\nsudo -A rm -rf /Library/Audio/Plug-Ins/HAL/eqMac.driver/\n# Install the new driver\nsudo -A cp -f -r \"$BUILT_PRODUCTS_DIR/$FULL_PRODUCT_NAME\" /Library/Audio/Plug-Ins/HAL/\n# Restart CoreAudio\nsudo -A launchctl kickstart -k system/com.apple.audio.coreaudiod\n";
+			shellScript = "export SUDO_ASKPASS=~/askpass.sh\n# Dev-only auto install: skip when no askpass helper is set up (the app installs the driver itself)\nif [ ! -x \"$SUDO_ASKPASS\" ]; then echo \"Skipping driver auto-install: $SUDO_ASKPASS not found\"; exit 0; fi\n# Uninstall any new driver leftovers\nsudo -A rm -rf /Library/Audio/Plug-Ins/HAL/OpenMixEQ.driver/\n# Install the new driver\nsudo -A cp -f -r \"$BUILT_PRODUCTS_DIR/$FULL_PRODUCT_NAME\" /Library/Audio/Plug-Ins/HAL/OpenMixEQ.driver\n# Restart CoreAudio\nsudo -A launchctl kickstart -k system/com.apple.audio.coreaudiod\n";
 			showEnvVarsInLog = 0;
 		};
 /* End PBXShellScriptBuildPhase section */
@@ -432,7 +432,7 @@
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 					"@loader_path/../Frameworks",
-					"/Library/Audio/Plug-Ins/HAL/eqMac.driver/Contents/Frameworks",
+					"/Library/Audio/Plug-Ins/HAL/OpenMixEQ.driver/Contents/Frameworks",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 10.13;
 				MARKETING_VERSION = 1.3.1;
@@ -440,7 +440,7 @@
 				ONLY_ACTIVE_ARCH = YES;
 				OTHER_CODE_SIGN_FLAGS = "";
 				OTHER_SWIFT_FLAGS = "-D DEBUG";
-				PRODUCT_BUNDLE_IDENTIFIER = com.bitgapp.eqmac.driver;
+				PRODUCT_BUNDLE_IDENTIFIER = com.openmixeq.driver;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				PROVISIONING_PROFILE_SPECIFIER = "";
 				SDKROOT = macosx;
@@ -505,13 +505,13 @@
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 					"@loader_path/../Frameworks",
-					"/Library/Audio/Plug-Ins/HAL/eqMac.driver/Contents/Frameworks",
+					"/Library/Audio/Plug-Ins/HAL/OpenMixEQ.driver/Contents/Frameworks",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 10.13;
 				MARKETING_VERSION = 1.3.1;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				OTHER_CODE_SIGN_FLAGS = "--timestamp";
-				PRODUCT_BUNDLE_IDENTIFIER = com.bitgapp.eqmac.driver;
+				PRODUCT_BUNDLE_IDENTIFIER = com.openmixeq.driver;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				PROVISIONING_PROFILE_SPECIFIER = "";
 				SDKROOT = macosx;

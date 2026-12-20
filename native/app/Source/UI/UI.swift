@@ -106,7 +106,8 @@ class UI: StoreSubscriber {
   // Always unpack the UI shipped inside the app bundle, so the window shows
   // this fork's controls and never a cached or remote copy of upstream's UI.
   static func unarchiveZip () {
-    let bundleUIZipPath = Bundle.main.url(forResource: "ui", withExtension: "zip", subdirectory: "Embedded")!
+    // The Assets folder reference is copied whole, so the zip lives at Resources/Assets/Embedded
+    let bundleUIZipPath = Bundle.main.url(forResource: "ui", withExtension: "zip", subdirectory: "Assets/Embedded")!
     try? FileManager.default.removeItem(at: localPath)
     try! Zip.unzipFile(bundleUIZipPath, destination: localPath, overwrite: true, password: nil)
   }
